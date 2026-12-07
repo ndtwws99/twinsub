@@ -1,0 +1,173 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened security primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStyle(style) {
+      return style is string && style in ['NATURAL', 'ACADEMIC', 'ANIME_WUXIA', 'CASUAL', 'CONCISE'];
+    }
+
+    function isValidFormat(format) {
+      return format is string && format in ['SRT', 'VTT'];
+    }
+
+    function isValidCategory(category) {
+      return category is string && category in ['CHARACTER', 'TERM', 'PRONOUN', 'LOCATION', 'OTHER'];
+    }
+
+    function isValidSubtitleProject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.sourceLang is string && data.sourceLang.size() >= 1 && data.sourceLang.size() <= 32 &&
+             data.targetLang is string && data.targetLang.size() >= 1 && data.targetLang.size() <= 32 &&
+             isValidStyle(data.style) &&
+             data.contextNote is string && data.contextNote.size() <= 600 &&
+             isValidFormat(data.format) &&
+             data.cueCount is int && data.cueCount >= 0 && data.cueCount <= 5000 &&
+             data.translatedCount is int && data.translatedCount >= 0 && data.translatedCount <= 5000 &&
+             data.rawSrt is string && data.rawSrt.size() <= 250000 &&
+             data.translatedSrt is string && data.translatedSrt.size() <= 250000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGlossaryTerm(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.sourceTerm is string && data.sourceTerm.size() >= 1 && data.sourceTerm.size() <= 120 &&
+             data.targetTerm is string && data.targetTerm.size() >= 1 && data.targetTerm.size() <= 120 &&
+             isValidCategory(data.category) &&
+             data.note is string && data.note.size() <= 250 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidQuickTranslation(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.sourceText is string && data.sourceText.size() >= 1 && data.sourceText.size() <= 5000 &&
+             data.translatedText is string && data.translatedText.size() >= 1 && data.translatedText.size() <= 5000 &&
+             data.sourceLang is string && data.sourceLang.size() >= 1 && data.sourceLang.size() <= 32 &&
+             data.targetLang is string && data.targetLang.size() >= 1 && data.targetLang.size() <= 32 &&
+             isValidStyle(data.style) &&
+             data.notes is string && data.notes.size() <= 3000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'sourceLang', 'targetLang', 'style',
+                           'contextNote', 'format', 'cueCount', 'translatedCount',
+                           'rawSrt', 'translatedSrt', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'sourceLang', 'targetLang', 'style',
+                           'contextNote', 'format', 'cueCount', 'translatedCount',
+                           'rawSrt', 'translatedSrt', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSubtitleProject(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidSubtitleProject(incoming(), userId) &&
+                         isValidId(projectId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'sourceLang', 'targetLang', 'style',
+                           'contextNote', 'format', 'cueCount', 'translatedCount',
+                           'rawSrt', 'translatedSrt', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+
+      match /glossary/{termId} {
+        allow get: if isOwner(userId) && isValidId(termId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(termId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'sourceTerm', 'targetTerm', 'category',
+                           'note', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'sourceTerm', 'targetTerm', 'category',
+                           'note', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidGlossaryTerm(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidGlossaryTerm(incoming(), userId) &&
+                         isValidId(termId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'sourceTerm', 'targetTerm', 'category', 'note', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(termId);
+      }
+
+      match /history/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'sourceText', 'translatedText', 'sourceLang',
+                           'targetLang', 'style', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'sourceText', 'translatedText', 'sourceLang',
+                           'targetLang', 'style', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidQuickTranslation(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidQuickTranslation(incoming(), userId) &&
+                         isValidId(entryId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'sourceText', 'translatedText', 'sourceLang',
+                           'targetLang', 'style', 'notes', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+    }
+  }
+}

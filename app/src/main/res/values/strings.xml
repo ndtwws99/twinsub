@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">TwinSub</string>
+    <string name="tagline">Studio dịch phụ đề &amp; video song ngữ AI</string>
+    <string name="nav_subtitles">Phụ đề</string>
+    <string name="nav_video">Xem Video</string>
+    <string name="nav_quick">Dịch nhanh</string>
+    <string name="nav_library">Thư viện</string>
+    <string name="sign_in_google">Đăng nhập bằng Google</string>
+    <string name="sign_out">Đăng xuất</string>
+    <string name="auth_subtitle">Đồng bộ dự án phụ đề, từ điển thuật ngữ và dịch thông minh bằng AI theo ngữ cảnh.</string>
+    <string name="import_subtitle">Nhập SRT/VTT</string>
+    <string name="paste_subtitle">Dán nội dung</string>
+    <string name="sample_subtitle">Mẫu thử</string>
+    <string name="translate_all">Dịch AI toàn bộ</string>
+    <string name="stop_translation">Dừng dịch</string>
+    <string name="save_project">Lưu dự án</string>
+    <string name="export_subtitle">Xuất file</string>
+    <string name="pick_video">Chọn video từ máy</string>
+    <string name="no_cues_title">Chưa có phụ đề nào</string>
+    <string name="no_cues_desc">Nhập file .srt / .vtt từ thiết bị, dán nội dung trực tiếp hoặc mở mẫu thử để bắt đầu dịch song ngữ.</string>
+    <string name="glossary_empty_title">Chưa có thuật ngữ nào</string>
+    <string name="glossary_empty_desc">Thêm tên nhân vật, xưng hô hoặc thuật ngữ chuyên ngành để AI dịch nhất quán xuyên suốt bộ phim.</string>
+    <string name="projects_empty_title">Chưa có dự án đã lưu</string>
+    <string name="projects_empty_desc">Lưu dự án phụ đề từ màn hình Phụ đề để đồng bộ đám mây và chỉnh sửa tiếp bất cứ lúc nào.</string>
+</resources>

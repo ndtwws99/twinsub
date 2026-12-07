@@ -1,0 +1,6 @@
+{
+  "name": "TwinSub",
+  "description": "Studio dịch phụ đề SRT/VTT và xem video song ngữ thông minh bằng AI kèm từ điển thuật ngữ.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

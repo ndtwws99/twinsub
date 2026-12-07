@@ -1,0 +1,206 @@
+{
+  "entities": {
+    "SubtitleProject": {
+      "title": "SubtitleProject",
+      "description": "A user-owned subtitle translation project containing original and translated SRT/VTT tracks, language configuration, and AI context notes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the project owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the subtitle project (1-120 characters)."
+        },
+        "sourceLang": {
+          "type": "string",
+          "description": "Source language code (e.g., AUTO, EN, ZH, JA, KO, VI)."
+        },
+        "targetLang": {
+          "type": "string",
+          "description": "Target language code (e.g., VI, EN, ZH, JA, KO)."
+        },
+        "style": {
+          "type": "string",
+          "enum": ["NATURAL", "ACADEMIC", "ANIME_WUXIA", "CASUAL", "CONCISE"],
+          "description": "AI translation style preset."
+        },
+        "contextNote": {
+          "type": "string",
+          "description": "Optional context note describing film genre, tone, or pronoun rules (0-600 chars)."
+        },
+        "format": {
+          "type": "string",
+          "enum": ["SRT", "VTT"],
+          "description": "Subtitle container format."
+        },
+        "cueCount": {
+          "type": "integer",
+          "description": "Total number of subtitle cues in the project."
+        },
+        "translatedCount": {
+          "type": "integer",
+          "description": "Number of cues that currently have a non-blank translation."
+        },
+        "rawSrt": {
+          "type": "string",
+          "description": "Original subtitle text in SRT/VTT format."
+        },
+        "translatedSrt": {
+          "type": "string",
+          "description": "Translated subtitle text in SRT/VTT format."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() upon creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() upon updates."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "sourceLang",
+        "targetLang",
+        "style",
+        "contextNote",
+        "format",
+        "cueCount",
+        "translatedCount",
+        "rawSrt",
+        "translatedSrt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GlossaryTerm": {
+      "title": "GlossaryTerm",
+      "description": "A custom translation glossary entry enforcing consistent character names, pronouns, or domain terms across AI batches.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the term owner."
+        },
+        "sourceTerm": {
+          "type": "string",
+          "description": "Original source-language term or name (1-120 chars)."
+        },
+        "targetTerm": {
+          "type": "string",
+          "description": "Desired translated term (1-120 chars)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["CHARACTER", "TERM", "PRONOUN", "LOCATION", "OTHER"],
+          "description": "Category tag for the glossary term."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional usage guidance for AI (0-250 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "sourceTerm",
+        "targetTerm",
+        "category",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuickTranslation": {
+      "title": "QuickTranslation",
+      "description": "A saved quick text translation with optional AI idiom/grammar analysis.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "sourceText": {
+          "type": "string",
+          "description": "Original input text (1-5000 chars)."
+        },
+        "translatedText": {
+          "type": "string",
+          "description": "Translated output text (1-5000 chars)."
+        },
+        "sourceLang": {
+          "type": "string",
+          "description": "Source language code."
+        },
+        "targetLang": {
+          "type": "string",
+          "description": "Target language code."
+        },
+        "style": {
+          "type": "string",
+          "enum": ["NATURAL", "ACADEMIC", "ANIME_WUXIA", "CASUAL", "CONCISE"],
+          "description": "Translation style used."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional AI vocabulary/idiom breakdown (0-3000 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "sourceText",
+        "translatedText",
+        "sourceLang",
+        "targetLang",
+        "style",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/SubtitleProject"
+      },
+      "description": "User-owned subtitle translation projects synced across devices."
+    },
+    "/users/{userId}/glossary/{termId}": {
+      "schema": {
+        "$ref": "#/entities/GlossaryTerm"
+      },
+      "description": "User-owned translation glossary terms for consistent AI subtitle translation."
+    },
+    "/users/{userId}/history/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/QuickTranslation"
+      },
+      "description": "User-owned quick text translation history and AI linguistic explanations."
+    }
+  }
+}
